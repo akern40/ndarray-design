@@ -1,0 +1,11 @@
+[package]
+name = "author"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+nd-core = { path = "../nd-core" }
+
+[dev-dependencies]
+facade = { path = "../facade" }
