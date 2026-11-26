@@ -6,11 +6,12 @@ Working notes from niche/positioning discussions. Not decisions unless marked **
 
 - Stable Rust first. Nightly features matter only as "prototype the semantics on stable now, swap in the language feature later".
 - Primary users: library authors first (faer, Burn, CUDA Rust crates, ndarray-linalg/stats); end users through add-on crates.
+- Layered crates: `nd-layout` (layout traits, no_std, no alloc) -> `nd-core` (ref/view/raw types, owned arrays, iteration, `Zip`) -> `ndarray` facade (ops, `s![]`, ergonomics). Each layer has its own stability promise. Names are placeholders.
 
 ## Open
 
 - Working niche: a small, verified, layout-general core that every Rust array crate can share (exchange core + general layouts + verified parallel splitting). NumPy-style ergonomics and labelled arrays live in other crates.
-- What exactly is in core vs add-on crates.
+- Exact item-by-item boundary between the three crates (e.g. do views live in `nd-layout` or `nd-core`?).
 - Runtime-typed vs compile-time-typed API split (compile-time cost).
 
 ## Language status (checked 2026-11)
