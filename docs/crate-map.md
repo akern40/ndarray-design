@@ -83,14 +83,11 @@ stacking, `dot` via matrixmultiply, and the `rayon`, `serde` and `approx` featur
 
 ## Open questions
 
-1. **Orphan rule.** The facade can't add inherent methods or `impl Add for ArrayBase` to
-   `nd-core` types (E0117). Options: (a) all methods and operators live in `nd-core`, so core
-   is big; (b) `nd-core` is traits (`AsArrayRef`/`AsArrayMut`) plus one minimal exchange struct
-   (`RawParts { ptr, layout }`), and the concrete `ArrayBase`/ref types, operators and inherent
-   methods live in the facade. Library authors bound on the traits. Compiling mockup of (b):
-   `mockups/orphan-split/` (`cargo build -p facade --features orphan` shows the E0117).
-   Open for (b): whether `&ArrayRef` function signatures (the README's main argument for a
-   ref type) survive when the ref type isn't in the crate library authors depend on.
+1. ~~Orphan rule~~ **Decided:** library authors get both forms, like `&[T]` vs
+   `impl AsRef<[T]>`: a concrete `&ArrayRef<A, L>` for the quick case and a behaviour trait
+   (`&impl AsArrayRef`) for generic code and foreign array crates. `ArrayRef` is in `nd-core`,
+   so its operators and core methods are too (the facade can't add them: E0117). Facade keeps
+   constructors, `s![]`, stacking, `dot`, optional deps. Mockup: `mockups/orphan-split/`.
 2. **Views without alloc.** `nd-core` with an optional `alloc` feature, or move `Handle`,
    view storages and ref types down into `nd-layout`.
 3. **`Layout::Index: Dimension`** still ties `nd-layout` to the old `Dimension` trait, and
