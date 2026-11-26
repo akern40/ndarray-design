@@ -1,20 +1,26 @@
-//! A library author (think faer, ndarray-stats) that depends only on nd-core.
-use nd_core::AsArrayRef;
+//! A library author that depends only on nd-core.
+use nd_core::{ArrayRef, AsArrayRef, Dense1};
 
-pub fn sum<X: AsArrayRef<Elem = f64>>(x: &X) -> f64 {
-    let n = nd_core::Layout::len(&x.raw_parts().layout);
-    (0..n).map(|i| *x.get(i).unwrap()).sum()
+/// Quick form.
+pub fn sum(x: &ArrayRef<f64, Dense1>) -> f64 {
+    (0..x.len()).map(|i| *x.get(i).unwrap()).sum()
+}
+
+/// Behaviour form.
+pub fn sum_any<X: AsArrayRef<Elem = f64, Layout = Dense1> + ?Sized>(x: &X) -> f64 {
+    sum(x.as_array_ref())
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn facade_array_reaches_core_only_library() {
+    fn both_forms_accept_facade_arrays() {
         let a = facade::Array::from_vec(vec![1.0, 2.0]);
-        let b = facade::Array::from_vec(vec![10.0, 20.0]);
-        let c = &*a + &*b; // operator from the facade
-        assert_eq!(c.to_vec(), vec![11.0, 22.0]);
-        assert_eq!(super::sum(&c), 33.0); // library sees it through the core trait
-        assert_eq!(super::sum(&*c), 33.0); // ...or through the ref type
+        let b = facade::zeros::<f64>(2);
+        let c = &*a + &*b;
+        assert_eq!(c.as_slice(), &[1.0, 2.0]);
+        assert_eq!(super::sum(&c), 3.0); // deref coercion, like &Vec -> &[T]
+        assert_eq!(super::sum_any(&c), 3.0);
+        assert_eq!(super::sum_any(&*c), 3.0);
     }
 }

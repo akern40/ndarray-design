@@ -86,7 +86,9 @@ stacking, `dot` via matrixmultiply, and the `rayon`, `serde` and `approx` featur
 1. ~~Orphan rule~~ **Decided:** library authors get both forms, like `&[T]` vs
    `impl AsRef<[T]>`: a concrete `&ArrayRef<A, L>` for the quick case and a behaviour trait
    (`&impl AsArrayRef`) for generic code and foreign array crates. `ArrayRef` is in `nd-core`,
-   so its operators and core methods are too (the facade can't add them: E0117). Facade keeps
+   so its operators and core methods are too (the facade can't add them: E0117). Because
+   `&a + &b` returns an owned array and core can't name facade types, owned `Array` /
+   `ArrayBase` must also be in `nd-core` (behind `alloc`). Facade keeps
    constructors, `s![]`, stacking, `dot`, optional deps. Mockup: `mockups/orphan-split/`.
 2. **Views without alloc.** `nd-core` with an optional `alloc` feature, or move `Handle`,
    view storages and ref types down into `nd-layout`.
